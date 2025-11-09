@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galactic Commander - Ultimate Space Game</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="rocket-loader">🚀</div>
+            <div class="loading-text">GALACTIC COMMANDER</div>
+            <div class="loading-bar">
+                <div class="loading-fill" id="loadingFill"></div>
+            </div>
+            <div class="loading-percent" id="loadingPercent">0%</div>
+        </div>
+    </div>
+
+    <!-- Scroll Progress -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- Offline Indicator -->
+    <div class="offline-indicator" id="offlineIndicator">
+        <span>⚠️ İnternet bağlantısı yok!</span>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Main Container -->
+    <div class="game-container" id="gameContainer">
+        <!-- Particle Background -->
+        <canvas id="particleCanvas" class="particle-canvas"></canvas>
+
+        <!-- Navbar -->
+        <nav class="navbar" id="navbar">
+            <div class="navbar-brand">
+                <span class="logo">🚀 GALACTIC COMMANDER</span>
+            </div>
+            <div class="navbar-menu" id="navbarMenu">
+                <a href="#" onclick="game.showMenu(); return false;">Ana Menü</a>
+                <a href="#" onclick="game.showLevels(); return false;">Seviyeler</a>
+                <a href="#" onclick="game.showShop(); return false;">Mağaza</a>
+                <a href="#" onclick="game.showMissions(); return false;">Görevler</a>
+                <a href="#" onclick="game.showLeaderboard(); return false;">Skor Tablosu</a>
+                <a href="#" onclick="game.showSettings(); return false;">Ayarlar</a>
+            </div>
+            <div class="navbar-actions">
+                <button class="theme-toggle" id="themeToggle" onclick="game.toggleThemeMode()">🌙</button>
+                <button class="sound-toggle" id="soundToggle" onclick="game.toggleSound()">🔊</button>
+                <button class="hamburger" id="hamburger" onclick="game.toggleMobileMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Game Canvas -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Custom Cursor -->
+        <div class="custom-cursor" id="customCursor">
+            <div class="cursor-dot"></div>
+            <div class="cursor-outline"></div>
+        </div>
+
+        <!-- UI Overlay -->
+        <div class="ui-overlay" id="uiOverlay">
+            <!-- HUD -->
+            <div class="hud" id="hud" style="display: none;">
+                <div class="hud-top">
+                    <div class="stat-group">
+                        <div class="stat">
+                            <span class="stat-icon">🎯</span>
+                            <span id="levelDisplay">Seviye 1</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-icon">⭐</span>
+                            <span id="scoreDisplay">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-icon">🔥</span>
+                            <span id="comboDisplay">x1</span>
+                        </div>
+                    </div>
+                    <div class="stat-group">
+                        <div class="stat">
+                            <span class="stat-icon">💰</span>
+                            <span id="coinsDisplay">1000</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-icon">⚡</span>
+                            <div class="energy-bar">
+                                <div class="energy-fill" id="energyFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="health-container">
+                    <div class="health-bar">
+                        <div class="health-fill" id="healthFill"></div>
+                        <span class="health-text" id="healthText">100/100</span>
+                    </div>
+                    <div class="shield-bar">
+                        <div class="shield-fill" id="shieldFill"></div>
+                        <span class="shield-text" id="shieldText">0</span>
+                    </div>
+                </div>
+
+                <div class="hud-buttons">
+                    <button class="hud-btn" onclick="game.togglePause()" title="Duraklat (ESC)">⏸️</button>
+                    <button class="hud-btn" onclick="game.useSpecialAbility()" title="Özel Yetenek">💫</button>
+                </div>
+
+                <!-- Wave Info -->
+                <div class="wave-info" id="waveInfo" style="display: none;">
+                    <div class="wave-title">DALGA <span id="waveNumber">1</span></div>
+                    <div class="wave-enemies">Düşman: <span id="enemiesRemaining">0</span></div>
+                </div>
+
+                <!-- Radar -->
+                <div class="radar" id="radar">
+                    <div class="radar-screen">
+                        <div class="radar-center"></div>
+                        <div class="radar-sweep"></div>
+                        <div id="radarBlips"></div>
+                    </div>
+                </div>
+
+                <!-- Powerup Display -->
+                <div class="powerup-display" id="powerupDisplay"></div>
+
+                <!-- Accuracy Display -->
+                <div class="accuracy-display" id="accuracyDisplay">
+                    <div>🎯 İsabet: <span id="accuracyPercent">0%</span></div>
+                </div>
+            </div>
+
+            <!-- Mobile Controls -->
+            <div class="mobile-controls" id="mobileControls" style="display: none;">
+                <div class="joystick-container">
+                    <div class="joystick" id="joystick">
+                        <div class="joystick-knob"></div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="action-btn fire-btn" id="fireBtn">🔥</button>
+                    <button class="action-btn special-btn" id="specialBtn">⚡</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Container -->
+        <div class="menu-container" id="mainMenu">
+            <div class="menu-content">
+                <div class="menu-header">
+                    <h1 class="menu-title typing-text">🚀 GALACTIC COMMANDER</h1>
+                    <p class="menu-subtitle">Ultimate Space Combat Experience</p>
+                </div>
+
+                <div class="menu-buttons">
+                    <button class="menu-btn primary-btn" onclick="game.showGameModes()">
+                        <span class="btn-icon">🎮</span>
+                        <span class="btn-text">Oyuna Başla</span>
+                    </button>
+                    <button class="menu-btn" onclick="game.continuePrevious()">
+                        <span class="btn-icon">▶️</span>
+                        <span class="btn-text">Devam Et</span>
+                    </button>
+                    <button class="menu-btn" onclick="game.showLevels()">
+                        <span class="btn-icon">🎯</span>
+                        <span class="btn-text">Seviyeler</span>
+                    </button>
+                    <button class="menu-btn" onclick="game.showShop()">
+                        <span class="btn-icon">🛒</span>
+                        <span class="btn-text">Mağaza</span>
+                    </button>
+                    <button class="menu-btn" onclick="game.showMissions()">
+                        <span class="btn-icon">📋</span>
+                        <span class="btn-text">Görevler</span>
+                    </button>
+                    <button class="menu-btn" onclick="game.showLeaderboard()">
+                        <span class="btn-icon">🏆</span>
+                        <span class="btn-text">Skor Tablosu</span>
+                    </button>
+                    <button class="menu-btn" onclick="game.showTutorial()">
+                        <span class="btn-icon">📖</span>
+                        <span class="btn-text">Nasıl Oynanır</span>
+                    </button>
+                    <button class="menu-btn" onclick="game.showSettings()">
+                        <span class="btn-icon">⚙️</span>
+                        <span class="btn-text">Ayarlar</span>
+                    </button>
+                    <button class="menu-btn" onclick="game.showCredits()">
+                        <span class="btn-icon">ℹ️</span>
+                        <span class="btn-text">Yapımcılar</span>
+                    </button>
+                </div>
+
+                <div class="menu-footer">
+                    <div class="version">v1.0.0</div>
+                    <div class="social-links">
+                        <a href="#" class="social-icon">📱</a>
+                        <a href="#" class="social-icon">🌐</a>
+                        <a href="#" class="social-icon">💬</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll to Top -->
+        <button class="scroll-top" id="scrollTop" onclick="game.scrollToTop()">⬆️</button>
+    </div>
+
+    <!-- Modal Template -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="game.closeModal()">&times;</span>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+<script src="script.js"></script>
+</body>
+</html>
